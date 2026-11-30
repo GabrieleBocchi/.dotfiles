@@ -80,7 +80,8 @@ jobs:
         id: cargo-save
         if: github.event_name == 'push' && matrix.hasGnome
         run: |
-          rustc_hash="$(cat "$RUNNER_TEMP"/cargo-target/*/.rustc-version | sha256sum | cut -c1-12)"
+          version_file="$(find "$RUNNER_TEMP/cargo-target" -name .rustc-version -print -quit)"
+          rustc_hash="$(sha256sum <"$version_file" | cut -c1-12)"
           echo "key=${{ steps.cargo-key.outputs.key }}-$rustc_hash" >> "$GITHUB_OUTPUT"
 
       - name: Save cargo build cache
