@@ -20,6 +20,19 @@ as_root() {
     fi
 }
 
+# For network steps only: a real error fails all attempts, a transient one passes.
+retry() {
+    attempt=1
+    while :; do
+        "$@" && return 0
+        rc=$?
+        [ "$attempt" -ge 3 ] && return "$rc"
+        echo "⚠ Exit $rc, retry $attempt/2: $*" >&2
+        sleep $((attempt * 10))
+        attempt=$((attempt + 1))
+    done
+}
+
 is_musl() {
     case "$(ldd --version 2>&1)" in
     *musl*) return 0 ;;
@@ -209,10 +222,10 @@ install_script() {
 
     echo "▸ Installing $name"
 
-    curl --proto '=https' --tlsv1.2 -sSfL -o "$script" "$url"
+    retry curl --proto '=https' --tlsv1.2 -sSfL -o "$script" "$url"
     chmod +x "$script"
 
-    "$script" "$@"
+    retry "$script" "$@"
 
     rm -rf "$tmpdir"
 

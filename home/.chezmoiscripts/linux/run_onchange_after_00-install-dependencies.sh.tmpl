@@ -43,7 +43,7 @@ flatpak remote-add --user --if-not-exists {{ .name | quote }} {{ .url | squote }
 {{ end -}}
 
 {{ range .flatpak.apps -}}
-flatpak install --user -y {{ .remote | quote }} {{ .name | quote }}
+retry flatpak install --user -y {{ .remote | quote }} {{ .name | quote }}
 {{ end -}}
 
 echo "✓ Flatpak"
