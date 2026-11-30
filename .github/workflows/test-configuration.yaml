@@ -11,6 +11,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   generate-matrix:
     name: Generate test matrix
@@ -31,6 +35,7 @@ jobs:
     name: ${{ matrix.name }}
     needs: generate-matrix
     runs-on: ubuntu-latest
+    timeout-minutes: 40
     strategy:
       fail-fast: false
       matrix: ${{ fromJSON(needs.generate-matrix.outputs.matrix) }}
@@ -39,8 +44,48 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
+      # A change to system.yaml or the image always starts cold, so a missing
+      # build dependency cannot hide behind cached artifacts. The month bounds
+      # growth from stale artifacts.
+      - name: Compute cargo cache key
+        id: cargo-key
+        env:
+          IMAGE: ${{ matrix.image }}
+        run: |
+          image_hash="$(printf '%s' "$IMAGE" | sha256sum | cut -c1-16)"
+          prefix="cargo-v1-$image_hash-${{ hashFiles('home/.chezmoidata/system.yaml') }}-$(date -u +%Y-%m)"
+          echo "prefix=$prefix" >> "$GITHUB_OUTPUT"
+          echo "key=$prefix-${{ hashFiles('home/.chezmoidata/cargo.yaml') }}" >> "$GITHUB_OUTPUT"
+
+      - name: Restore cargo build cache
+        id: cargo-restore
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/cargo-target
+          key: ${{ steps.cargo-key.outputs.key }}
+          restore-keys: |
+            ${{ steps.cargo-key.outputs.key }}-
+            ${{ steps.cargo-key.outputs.prefix }}-
+
       - name: Run case ${{ matrix.name }}
         env:
           CONTAINER_RUNTIME: docker
+          CARGO_TARGET_CACHE: ${{ runner.temp }}/cargo-target
         run: |
           ./tests/run.sh "${{ matrix.name }}"
+
+      # Only main saves, so PR caches do not evict it. The GNOME case of each
+      # image is a superset of the others (it also builds the desktop crates).
+      - name: Compute cargo cache save key
+        id: cargo-save
+        if: github.event_name == 'push' && matrix.hasGnome
+        run: |
+          rustc_hash="$(cat "$RUNNER_TEMP"/cargo-target/*/.rustc-version | sha256sum | cut -c1-12)"
+          echo "key=${{ steps.cargo-key.outputs.key }}-$rustc_hash" >> "$GITHUB_OUTPUT"
+
+      - name: Save cargo build cache
+        if: steps.cargo-save.outputs.key != '' && steps.cargo-save.outputs.key != steps.cargo-restore.outputs.cache-matched-key
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/cargo-target
+          key: ${{ steps.cargo-save.outputs.key }}
