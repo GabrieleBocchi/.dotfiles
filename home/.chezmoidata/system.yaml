@@ -99,9 +99,8 @@ ubuntu:
   desktop:
     pm:
       - bibata-cursor-theme
-    script:
-      - name: Ghostty
-        url: "https://raw.githubusercontent.com/mkasberg/ghostty-ubuntu/HEAD/install.sh"
+      - ghostty
+    script: []
 
 # ── dnf families ────────────────────────────────────────────────────────────
 

@@ -134,7 +134,11 @@ files.
 tests/run.sh fedora-desktop-gnome   # one case
 tests/run.sh --all                  # all cases
 CONTAINER_RUNTIME=docker tests/run.sh --all
+CARGO_TARGET_CACHE=~/.cache/dotfiles-tests tests/run.sh --all   # reuse cargo builds
 ```
+
+CI caches the cargo build per image. Only `main` saves the cache, and a change
+to the image or to `system.yaml` starts a cold build.
 
 ## Version pins
 

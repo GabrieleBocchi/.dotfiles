@@ -7,6 +7,7 @@ set -eu
 REPO_NAME=".dotfiles"
 CASE_HAS_GUI="${CASE_HAS_GUI:-false}"
 CASE_HAS_GNOME="${CASE_HAS_GNOME:-false}"
+CARGO_TARGET_DIR="${CARGO_TARGET_DIR:-}"
 TESTUSER_PASSWORD="testuser-pw-1234"
 
 # Some images ship /etc/shadow at mode 0000; recent runc breaks setuid PAM
@@ -72,11 +73,18 @@ run_dir="/home/testuser/$REPO_NAME"
 # GUI needs a session bus: Flatpak installs (any GUI case) and dconf load (GNOME).
 prefix=""
 [ "$CASE_HAS_GUI" = "true" ] && prefix="dbus-run-session -- "
+# Shared build dir, so cargo install reuses dependencies compiled in a previous run.
+cargo_env=""
+if [ -n "$CARGO_TARGET_DIR" ]; then
+    chown -R testuser "$CARGO_TARGET_DIR"
+    cargo_env="export CARGO_TARGET_DIR='$CARGO_TARGET_DIR'"
+fi
 run_script="/home/testuser/run-install.sh"
 cat >"$run_script" <<EOF
 #!/bin/sh
 set -eu
 export PATH="/usr/local/bin:\$PATH"
+$cargo_env
 cd "$run_dir"
 exec $prefix ./install.sh
 EOF
@@ -85,6 +93,12 @@ chown testuser "$run_script"
 
 echo "▸ Running install.sh as testuser"
 sudo -u testuser -H "$run_script"
+
+# CI puts the toolchain in the cache key: a new rustc invalidates every artifact.
+if [ -n "$CARGO_TARGET_DIR" ]; then
+    rustc_version="$(sudo -u testuser -H sh -c '. "$HOME/.cargo/env" && rustc --version')"
+    printf '%s\n' "$rustc_version" >"$CARGO_TARGET_DIR/.rustc-version"
+fi
 
 echo "▸ Installing bats-core"
 git clone -q --depth 1 https://github.com/bats-core/bats-core.git /tmp/bats-core
