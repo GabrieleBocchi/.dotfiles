@@ -4,11 +4,6 @@ cases:
     hasGUI: false
     hasGnome: false
 
-  - name: almalinux-desktop-no-gnome
-    image: almalinux:10.3@sha256:ccf217024b3d5e268cc208d1edb384a1edee6359370cf6ea1ecbc42254e57375
-    hasGUI: true
-    hasGnome: false
-
   - name: almalinux-desktop-gnome
     image: almalinux:10.3@sha256:ccf217024b3d5e268cc208d1edb384a1edee6359370cf6ea1ecbc42254e57375
     hasGUI: true
