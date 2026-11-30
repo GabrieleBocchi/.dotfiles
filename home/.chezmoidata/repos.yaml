@@ -32,7 +32,13 @@ repos:
         suites: "$codename"
         components: "main"
         signed_by: "https://apt.releases.hashicorp.com/gpg"
-    desktop: []
+    desktop:
+      - kind: custom
+        name: ghostty
+        uri: "https://ppa.launchpadcontent.net/mkasberg/ghostty-ubuntu/ubuntu"
+        suites: "$codename"
+        components: "main"
+        signed_by: "https://keyserver.ubuntu.com/pks/lookup?op=get&search=0x0721FDF5FECB88DC6920361657C8EF455CEAE491"
 
   # ── dnf families ────────────────────────────────────────────────────────────
   fedora:
