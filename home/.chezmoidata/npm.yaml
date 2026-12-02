@@ -2,7 +2,7 @@
 npm:
   base:
     - name: "@j178/prek@0.5.12"
-    - name: "@opencode/cli@2.4.2"
+    - name: "@opencode/cli@2.4.3"
       args: ["--allow-scripts=@opencode/cli"] # npm blocks its postinstall (binary fetch) otherwise
     - name: "@playwright/mcp@0.0.86"
     - name: "@upstash/context7-mcp@4.9.1"
