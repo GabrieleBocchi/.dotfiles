@@ -83,8 +83,9 @@ Linux has only the Rex server. Connect to it from Rex for iOS, Mac or Windows.
 
 One-time setup: in Tailscale, turn on MagicDNS and HTTPS, and save a reusable
 auth key without tags in Bitwarden. After the first apply, disable key expiry
-for `rex-<hostname>`. On the iPhone, add each host with the QR code from
-`rex server tailscale pair`.
+for `rex-<hostname>`. On the iPhone, Rex has Tailscale built in, so the
+Tailscale app is not necessary: sign in under Settings > Tailscale, then add
+each host with the QR code from `rex server tailscale pair`.
 
 ## GNOME
 
