@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+
+set -euo pipefail
+
+# Nothing below needs the vault
+unset BW_SESSION
+
+# Rerun when the config changes
+# sha256: {{ include "dot_config/rex/init.lua" | sha256sum }}
+
+{{ if not (stat "/run/systemd/system") -}}
+# Without systemd, run `rex config reload` by hand if a server is running.
+echo "− Skipping Rex config reload (no systemd)"
+exit 0
+{{ end -}}
+
+export XDG_RUNTIME_DIR="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
+
+# Without a running server, the next one reads the file when it starts.
+if ! systemctl --user is-active --quiet rex.service; then
+    echo "− Skipping Rex config reload (server not running)"
+    exit 0
+fi
+
+echo "▸ Reloading Rex config"
+
+rex config reload
+
+echo "✓ Rex config reloaded"

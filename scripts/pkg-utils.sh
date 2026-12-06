@@ -92,15 +92,17 @@ enable_repo() {
     name="$3"
     shift 3
 
-    baseurl="" gpgkey="" uri="" suites="" components="" signed_by="" url=""
+    baseurl="" gpgkey="" repo_gpgcheck="" uri="" suites="" components="" signed_by="" prefer="" url=""
     for arg in "$@"; do
         case "$arg" in
         baseurl=*) baseurl="${arg#baseurl=}" ;;
         gpgkey=*) gpgkey="${arg#gpgkey=}" ;;
+        repo_gpgcheck=*) repo_gpgcheck="${arg#repo_gpgcheck=}" ;;
         uri=*) uri="${arg#uri=}" ;;
         suites=*) suites="${arg#suites=}" ;;
         components=*) components="${arg#components=}" ;;
         signed_by=*) signed_by="${arg#signed_by=}" ;;
+        prefer=*) prefer="${arg#prefer=}" ;;
         url=*) url="${arg#url=}" ;;
         *)
             echo "ERROR: unknown repo field: $arg" >&2
@@ -156,8 +158,15 @@ enable_repo() {
 
             # Rewritten on every run, so a vendor key rotation is picked up.
             echo "▸ Enabling repo: $name"
-            curl --proto '=https' --tlsv1.2 -sSfL "$signed_by" |
-                as_root gpg --dearmor --yes -o "$keyring"
+            tmpkey="$(mktemp)"
+            curl --proto '=https' --tlsv1.2 -sSfL -o "$tmpkey" "$signed_by"
+            # Vendors publish the key armored or binary. A .gpg keyring must be binary.
+            if grep -q -- '-----BEGIN PGP PUBLIC KEY BLOCK-----' "$tmpkey"; then
+                as_root gpg --dearmor --yes -o "$keyring" "$tmpkey"
+            else
+                as_root install -m 0644 "$tmpkey" "$keyring"
+            fi
+            rm -f "$tmpkey"
             as_root tee "$sourcefile" >/dev/null <<EOF
 Types: deb
 URIs: $uri
@@ -165,6 +174,16 @@ Suites: $suites
 Components: $components
 Signed-By: $keyring
 EOF
+            # 1001 wins even against a higher version of a same-named distro package.
+            if [ -n "$prefer" ]; then
+                origin="${uri#*://}"
+                origin="${origin%%/*}"
+                as_root tee "/etc/apt/preferences.d/${name}" >/dev/null <<EOF
+Package: $prefer
+Pin: origin $origin
+Pin-Priority: 1001
+EOF
+            fi
             echo "✓ Enabled repo: $name"
             ;;
         dnf)
@@ -176,14 +195,33 @@ EOF
             baseurl=$(printf '%s' "$baseurl" | sed "s/\$distro/$distro/g")
 
             echo "▸ Enabling repo: $name"
-            as_root tee "$repofile" >/dev/null <<EOF
-[$name]
-name=$name
-baseurl=$baseurl
-enabled=1
-gpgcheck=1
-gpgkey=$gpgkey
-EOF
+            # Without the field, the repo keeps the dnf.conf default.
+            {
+                printf '[%s]\nname=%s\nbaseurl=%s\nenabled=1\ngpgcheck=1\n' "$name" "$name" "$baseurl"
+                if [ -n "$repo_gpgcheck" ]; then
+                    printf 'repo_gpgcheck=%s\n' "$repo_gpgcheck"
+                fi
+                printf 'gpgkey=%s\n' "$gpgkey"
+            } | as_root tee "$repofile" >/dev/null
+            echo "✓ Enabled repo: $name"
+            ;;
+        apk)
+            keyfile="/etc/apk/keys/${signed_by##*/}"
+
+            echo "▸ Enabling repo: $name"
+            tmpkey="$(mktemp)"
+            curl --proto '=https' --tlsv1.2 -sSfL -o "$tmpkey" "$signed_by"
+            as_root install -m 0644 "$tmpkey" "$keyfile"
+            rm -f "$tmpkey"
+            # /etc/apk/repositories.d needs apk-tools 3. This file works on every release.
+            if ! grep -qxF "$uri" /etc/apk/repositories; then
+                # Without a final newline, the new line would join the last one.
+                if [ -n "$(tail -c 1 /etc/apk/repositories)" ]; then
+                    echo | as_root tee -a /etc/apk/repositories >/dev/null
+                fi
+                printf '%s\n' "$uri" | as_root tee -a /etc/apk/repositories >/dev/null
+            fi
+            retry as_root apk update
             echo "✓ Enabled repo: $name"
             ;;
         *)

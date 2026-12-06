@@ -2,7 +2,11 @@
 repos:
   # ── apk family ──────────────────────────────────────────────────────────────
   alpine:
-    base: []
+    base:
+      - kind: custom
+        name: rex
+        uri: "https://pkgs.superlogical.com/rex/apk/stable"
+        signed_by: "https://pkgs.superlogical.com/rex/keys/hello@superlogical.com-33cd23a8.rsa.pub"
     desktop:
       - kind: apk-testing
         name: ghostty
@@ -19,6 +23,13 @@ repos:
         suites: "$codename"
         components: "main"
         signed_by: "https://apt.releases.hashicorp.com/gpg"
+      - kind: custom
+        name: rex
+        uri: "https://pkgs.superlogical.com/rex/apt"
+        suites: "stable"
+        components: "main"
+        signed_by: "https://pkgs.superlogical.com/rex/keys/rex-archive-keyring.gpg"
+        prefer: "rex" # Debian and Ubuntu ship an unrelated Perl tool named rex
     desktop: []
 
   ubuntu:
@@ -32,6 +43,13 @@ repos:
         suites: "$codename"
         components: "main"
         signed_by: "https://apt.releases.hashicorp.com/gpg"
+      - kind: custom
+        name: rex
+        uri: "https://pkgs.superlogical.com/rex/apt"
+        suites: "stable"
+        components: "main"
+        signed_by: "https://pkgs.superlogical.com/rex/keys/rex-archive-keyring.gpg"
+        prefer: "rex" # Debian and Ubuntu ship an unrelated Perl tool named rex
     desktop:
       - kind: custom
         name: ghostty
@@ -47,6 +65,11 @@ repos:
         name: hashicorp
         baseurl: "https://rpm.releases.hashicorp.com/$distro/$releasever/$basearch/stable"
         gpgkey: "https://rpm.releases.hashicorp.com/gpg"
+      - kind: custom
+        name: rex
+        baseurl: "https://pkgs.superlogical.com/rex/rpm/stable/$basearch"
+        gpgkey: "https://pkgs.superlogical.com/rex/keys/rex.asc"
+        repo_gpgcheck: "1"
     desktop:
       - kind: copr
         name: peterwu/rendezvous
@@ -62,4 +85,9 @@ repos:
         name: hashicorp
         baseurl: "https://rpm.releases.hashicorp.com/$distro/$releasever/$basearch/stable"
         gpgkey: "https://rpm.releases.hashicorp.com/gpg"
+      - kind: custom
+        name: rex
+        baseurl: "https://pkgs.superlogical.com/rex/rpm/stable/$basearch"
+        gpgkey: "https://pkgs.superlogical.com/rex/keys/rex.asc"
+        repo_gpgcheck: "1"
     desktop: []
