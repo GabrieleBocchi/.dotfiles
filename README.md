@@ -2,8 +2,8 @@
 
 My dotfiles, managed with [chezmoi](https://chezmoi.io/): Ghostty, Git, GNOME
 (dconf), kanata, Neovim ([gab.lazy](https://github.com/GabrieleBocchi/gab.lazy)),
-OpenCode, Claude Code, SSH, tmux ([gpakosz/.tmux](https://github.com/gpakosz/.tmux))
-and zsh (antidote, Starship).
+OpenCode, Claude Code, [Rex](https://www.superlogical.com/rex/) server, SSH, tmux
+([gpakosz/.tmux](https://github.com/gpakosz/.tmux)) and zsh (antidote, Starship).
 
 ## Install and update
 
@@ -59,12 +59,32 @@ Rules:
 
 Repo kinds (`enable_repo` in `scripts/pkg-utils.sh`): `copr` and `rpm-release`
 (dnf), `deb-release` (apt-get), `apk-testing` (one package from Alpine
-edge/testing), and `custom` (writes a `.repo` file or a deb822 source with a
-dearmored key).
+edge/testing), and `custom` (writes a `.repo` file, a deb822 source, or an
+`/etc/apk/repositories` line, with the key). Optional `custom` fields:
+`repo_gpgcheck` (dnf) and `prefer` (apt-get: pin these packages to the repo,
+above a distro package with the same name).
 
 `enable_repo` resolves these placeholders on the target machine:
 `$releasever`, `$basearch`, `$distro` (`fedora` or `RHEL`) and `$codename`. The
 template quotes them with `squote` so that the shell does not expand them.
+
+## Rex
+
+Linux has only the Rex server. Connect to it from Rex for iOS, Mac or Windows.
+
+- On systemd hosts, the apply enables lingering and the `rex.service` user
+  unit. Its drop-in adds Rex's built-in Tailscale: the server joins the tailnet
+  as `rex-<hostname>`, and only you can connect. Without systemd (Alpine), the
+  server is local only.
+- A drop-in change applies after `systemctl --user restart rex.service`, which
+  ends every Rex session. The apply does not restart it.
+- `~/.config/rex/init.lua` adds **Attach tmux Session** to Rex for iOS. It
+  opens a tab on a tmux session, the same as in Ghostty.
+
+One-time setup: in Tailscale, turn on MagicDNS and HTTPS, and save a reusable
+auth key without tags in Bitwarden. After the first apply, disable key expiry
+for `rex-<hostname>`. On the iPhone, add each host with the QR code from
+`rex server tailscale pair`.
 
 ## GNOME
 
@@ -115,6 +135,9 @@ Keys are stored in Bitwarden, not in this repo. `~/.ssh/config.local`
   with `gpg --armor --export-secret-keys <fingerprint>`. The apply imports the
   key only when it is missing or when the note changed. gpg asks for the
   passphrase at the first signature.
+- Tailscale: the secure note `Personal Tailscale Key` has the field `authKey`.
+  On systemd hosts, the apply writes it to `~/.secrets/rex-tailscale-auth-key`
+  for the Rex server's first sign-in.
 - chezmoi renders the keys only when the vault is reachable: an interactive
   run, or `BW_SESSION` set. In CI and containers they are skipped. The
   standalone `bw` is glibc-only, so musl systems skip the keys too.

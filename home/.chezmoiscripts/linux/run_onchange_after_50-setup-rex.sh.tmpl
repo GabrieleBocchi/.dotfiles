@@ -1,0 +1,50 @@
+#!/usr/bin/env bash
+
+set -euo pipefail
+
+# Nothing below needs the vault
+unset BW_SESSION
+
+# Rerun when the server flags change
+# sha256: {{ includeTemplate "dot_config/systemd/user/rex.service.d/tailscale.conf.tmpl" . | sha256sum }}
+
+{{ if not (stat "/run/systemd/system") -}}
+# Without systemd (Alpine, containers) the first connection starts a local server.
+echo "− Skipping Rex server setup (no systemd)"
+exit 0
+{{ end -}}
+
+if ! command -v rex >/dev/null 2>&1; then
+    echo "− Skipping Rex server setup (rex not installed)"
+    exit 0
+fi
+
+echo "▸ Setting up Rex"
+
+user="$(id -un)"
+uid="$(id -u)"
+
+# Lingering starts the user manager at boot, so the server is on the tailnet
+# before you log in. sudo: polkit asks for a password in a remote session.
+if [ ! -e "/var/lib/systemd/linger/$user" ]; then
+    sudo loginctl enable-linger "$user"
+fi
+
+# su, sudo -u and cron set no XDG_RUNTIME_DIR, so systemctl --user finds no bus.
+if [ -z "${XDG_RUNTIME_DIR:-}" ]; then
+    sudo systemctl start "user@$uid.service"
+    export XDG_RUNTIME_DIR="/run/user/$uid"
+fi
+
+# The service, not rex.socket: a tailnet client cannot start the server on
+# demand. This is the unit's own "runs from the moment you log in" setup.
+systemctl --user daemon-reload
+if systemctl --user is-active --quiet rex.service; then
+    systemctl --user enable rex.service
+    echo "⚠ New Rex server flags apply after a restart, which ends every session:"
+    echo "  systemctl --user restart rex.service"
+else
+    systemctl --user enable --now rex.service
+fi
+
+echo "✓ Rex"

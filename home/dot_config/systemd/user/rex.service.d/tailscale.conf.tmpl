@@ -1,0 +1,8 @@
+{{- $keyFile := joinPath .chezmoi.homeDir ".secrets/rex-tailscale-auth-key" -}}
+{{- /* Stable once the key file exists, so a run without the vault does not change the unit. */ -}}
+{{- $hasKey := or (and (includeTemplate "bitwarden-available" .) (stat "/run/systemd/system")) (stat $keyFile) -}}
+{{- /* Tailscale needs one DNS label. The host name keeps the machines of one tailnet apart. */ -}}
+{{- $name := printf "rex-%s" (.chezmoi.hostname | lower | replaceAllRegex "[^a-z0-9-]+" "-" | trimAll "-") | trunc 63 -}}
+[Service]
+ExecStart=
+ExecStart=/usr/bin/rex server run --log-format text --tailscale --tailscale-hostname {{ $name }}{{ if $hasKey }} --tailscale-auth-key-file %h/.secrets/rex-tailscale-auth-key{{ end }}

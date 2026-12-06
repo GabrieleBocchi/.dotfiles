@@ -185,6 +185,46 @@ script_tool_binary() {
     [ "$status" -eq 0 ]
 }
 
+@test "rex is Superlogical Rex and its config is valid" {
+    # The Perl tool of the same name has no version command.
+    run rex version
+    [ "$status" -eq 0 ]
+
+    [ -f "$HOME/.config/rex/init.lua" ]
+    run rex config check "$HOME/.config/rex/init.lua"
+    echo "$output"
+    [ "$status" -eq 0 ]
+}
+
+@test "rex server flags in the systemd drop-in exist" {
+    [ -f "$HOME/.config/systemd/user/rex.service.d/tailscale.conf" ]
+
+    # The template, not the rendered file: CI has no vault, so it renders no key flag.
+    template="$REPO_DIR/home/dot_config/systemd/user/rex.service.d/tailscale.conf.tmpl"
+    help="$(rex server run --help 2>&1)"
+    count=0
+    while IFS= read -r flag; do
+        count=$((count + 1))
+        grep -qE -- "(^|[[:space:]])$flag([[:space:]=]|$)" <<<"$help" || {
+            echo "unknown rex server flag: $flag" >&2
+            return 1
+        }
+    done < <(grep '^ExecStart=.' "$template" | grep -oE -- '--[a-z-]+')
+    [ "$count" -ge 4 ]
+}
+
+@test "rex drop-in keeps the packaged server command" {
+    [ "$PM" = apk ] && skip "the Alpine package ships OpenRC services"
+
+    # Fails when a Rex release changes its unit, so the drop-in can follow.
+    packaged="$(grep '^ExecStart=.' /usr/lib/systemd/user/rex.service)"
+    ours="$(grep '^ExecStart=.' "$HOME/.config/systemd/user/rex.service.d/tailscale.conf")"
+    echo "packaged: $packaged" >&2
+    echo "ours:     $ours" >&2
+    [ -n "$packaged" ]
+    [[ "$ours" == "$packaged "* ]]
+}
+
 @test "ssh config and directory permissions are correct" {
     [ -f "$HOME/.ssh/config" ]
     perm_ssh="$(stat -c '%a' "$HOME/.ssh")"

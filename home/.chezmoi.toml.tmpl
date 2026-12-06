@@ -24,9 +24,10 @@ sourceDir = "{{ .chezmoi.homeDir }}/.dotfiles"
   }}
   hasGnome = {{ ne (lookPath "gnome-shell") "" }}
 
-  bwSshPersonal = "Personal SSH Key"
-  bwSshWork     = "Work SSH Key"
-  bwGpgPersonal = "Personal GPG Key"
+  bwSshPersonal       = "Personal SSH Key"
+  bwSshWork           = "Work SSH Key"
+  bwGpgPersonal       = "Personal GPG Key"
+  bwTailscalePersonal = "Personal Tailscale Key"
 
 [bitwarden]
   command = "bw"

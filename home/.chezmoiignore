@@ -18,3 +18,8 @@ dconf/
 .ssh/work
 .ssh/work.pub
 {{- end }}
+
+# Only the Rex server's systemd unit reads it
+{{- if not (and (includeTemplate "bitwarden-available" .) (stat "/run/systemd/system")) }}
+.secrets/rex-tailscale-auth-key
+{{- end }}
