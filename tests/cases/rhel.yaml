@@ -10,7 +10,7 @@ cases:
     hasGnome: true
 
   - name: ol-desktop-gnome
-    image: oraclelinux:10@sha256:f09fc6095d4c8ac0b68a68c4a45bb31b0a25a79a7b7081c78a6ba5c7bfb78f9d
+    image: oraclelinux:10@sha256:7e4ed345e5f37d9d62dc0064de7d0a419251fd6e96ff7c01f22c8bfe1767bd84
     hasGUI: true
     hasGnome: true
 
