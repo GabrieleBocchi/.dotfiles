@@ -63,7 +63,8 @@ alpine:
       - vimdiff
     script: []
   desktop:
-    pm: []
+    pm:
+      - eudev-dev # needed by kanata
     script: []
 
 # ── apt-get families ────────────────────────────────────────────────────────
@@ -84,6 +85,8 @@ debian:
   desktop:
     pm:
       - bibata-cursor-theme
+      - libudev-dev # needed by kanata
+      - pkgconf # needed by kanata
     script: []
 
 ubuntu:
@@ -103,6 +106,8 @@ ubuntu:
     pm:
       - bibata-cursor-theme
       - ghostty
+      - libudev-dev # needed by kanata
+      - pkgconf # needed by kanata
     script: []
 
 # ── dnf families ────────────────────────────────────────────────────────────
@@ -125,6 +130,7 @@ fedora:
     pm:
       - bibata-cursor-themes
       - ghostty
+      - systemd-devel # needed by kanata
     script: []
 
 rhel:
@@ -142,5 +148,6 @@ rhel:
       - vim-enhanced
     script: []
   desktop:
-    pm: []
+    pm:
+      - systemd-devel # needed by kanata
     script: []

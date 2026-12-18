@@ -9,4 +9,4 @@ cargo:
         - v1.4.0 # renovate: datasource=github-releases depName=rtk-ai/rtk
     - name: viu@1.7.0
   desktop:
-    - name: kanata@1.11.0
+    - name: kanata@1.13.0
