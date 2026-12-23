@@ -6,7 +6,8 @@ type = "git-repo"
 url = "https://github.com/GabrieleBocchi/gab.lazy.git"
 clone.args = ["--depth", "1"]
 pull.args = ["--rebase", "--autostash"]
-refreshPeriod = "24h"
+# Pull on every apply, so a merged gab.lazy PR applies at once. A shallow pull is cheap.
+refreshPeriod = "1m"
 
 {{ if ne .family "alpine" -}}
 # ---- Neovim --------------------------------------------------
@@ -30,6 +31,7 @@ url = "https://raw.githubusercontent.com/gpakosz/.tmux/58a3dcc0d718ec0fa1c0d5a2f
 type = "archive"
 url = "https://github.com/mattmc3/antidote/archive/refs/tags/v2.4.0.tar.gz"
 stripComponents = 1
+exact = true
 
 {{ if .hasGUI -}}
 # ---- JetBrainsMono Nerd Font ---------------------------------

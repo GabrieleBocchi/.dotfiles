@@ -182,5 +182,5 @@ to the image or to `system.yaml` starts a cold build.
 Renovate updates chezmoi (`.chezmoiversion`), the externals in
 `.chezmoiexternal.toml.tmpl`, the Bitwarden CLI
 (`scripts/password-manager.sh`), and the cargo/npm packages. gab.lazy follows
-`main` and updates at most once every 24h. It pins its plugins, Mason packages
+`main` and updates on each `chezmoi apply`. It pins its plugins, Mason packages
 and treesitter parsers itself.
