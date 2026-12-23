@@ -56,10 +56,13 @@ fi
 # ── OpenCode plugins ────────────────────────────────────────────────────────
 # Plugins are unpinned in opencode.json; opencode only checks them for updates.
 echo "▸ OpenCode plugins"
+# opencode is an npm global under fnm's default Node, not on PATH in a fresh install
+opencode() { PATH="$HOME/.local/share/fnm/aliases/default/bin:$PATH" command opencode "$@"; }
 if [ ! -d "${XDG_CACHE_HOME:-$HOME/.cache}/opencode/npm" ]; then
     echo "✓ OpenCode plugins (not installed yet, opencode installs them on first run)"
-# opencode is an npm global under fnm's default Node, not on PATH in a fresh install
-elif PATH="$HOME/.local/share/fnm/aliases/default/bin:$PATH" opencode plugin update; then
+# plugin update runs in the background server, which keeps the old version after an upgrade
+elif { ! pgrep -f "opencode.* serve --service" >/dev/null || opencode service restart >/dev/null; } &&
+    opencode plugin update; then
     echo "✓ OpenCode plugins"
 else
     echo "⚠ OpenCode plugin update failed" >&2
