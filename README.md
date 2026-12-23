@@ -68,6 +68,18 @@ above a distro package with the same name).
 `$releasever`, `$basearch`, `$distro` (`fedora` or `RHEL`) and `$codename`. The
 template quotes them with `squote` so that the shell does not expand them.
 
+## Neovim
+
+The config is [gab.lazy](https://github.com/GabrieleBocchi/gab.lazy), cloned to
+`~/.config/nvim`. Neovim is the pinned upstream release in `~/.local/opt/nvim`,
+the same version that the CI of gab.lazy tests. Alpine uses its package,
+because upstream builds only for glibc. `system.yaml` installs the tools that
+the config uses. RHEL has no maintained lazygit package, so it does not get
+lazygit.
+
+Each `chezmoi apply` syncs the plugins, Mason packages and treesitter parsers
+to their pins, when the pins or Neovim changed since the last sync.
+
 ## Rex
 
 Linux has only the Rex server. Connect to it from Rex for iOS, Mac or Windows.
@@ -168,5 +180,6 @@ to the image or to `system.yaml` starts a cold build.
 
 Renovate updates chezmoi (`.chezmoiversion`), the externals in
 `.chezmoiexternal.toml.tmpl`, the Bitwarden CLI
-(`scripts/password-manager.sh`), and the cargo/npm packages. gab.lazy is not
-pinned: it follows `main` and updates at most once every 24h.
+(`scripts/password-manager.sh`), and the cargo/npm packages. gab.lazy follows
+`main` and updates at most once every 24h. It pins its plugins, Mason packages
+and treesitter parsers itself.

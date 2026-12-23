@@ -50,7 +50,6 @@ alias activate='source */bin/activate'
 
 # Updates
 alias updateDotfiles='git -C "$DOTFILES" pull --prune && $DOTFILES/install.sh'
-alias updateNvim='nvim --headless "+Lazy! sync" +qa >/dev/null'
 alias updateOpencodeSlim='bunx oh-my-opencode-slim install --companion=no'
 function updatePackages {
     if (( $+commands[apk] )); then
@@ -61,7 +60,7 @@ function updatePackages {
         sudo dnf upgrade --refresh -y
     fi
 }
-alias updateAll='updatePackages && updateDotfiles && updateNvim'
+alias updateAll='updatePackages && updateDotfiles'
 
 # Import local aliases
 if [ -f ~/.aliases_local.zsh ]; then
