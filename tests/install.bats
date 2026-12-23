@@ -257,6 +257,11 @@ script_tool_binary() {
     [ "$(printf '0.12.0\n%s\n' "$version" | sort -V | head -n 1)" = 0.12.0 ]
 }
 
+@test "Neovim plugins are synced to the gab.lazy pins" {
+    [ "$FAMILY" = "alpine" ] && skip "Mason does not support musl"
+    [ -s "$HOME/.local/state/nvim/gab-pins.sha256" ]
+}
+
 @test "secrets from ~/.secrets/.env are not exported" {
     mkdir -p "$HOME/.secrets"
     echo 'export DOTFILES_TEST_SECRET=1' >"$HOME/.secrets/.env"

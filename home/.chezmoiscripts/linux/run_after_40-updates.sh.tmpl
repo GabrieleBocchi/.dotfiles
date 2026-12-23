@@ -33,17 +33,23 @@ nvim="$HOME/.local/opt/nvim/bin/nvim"
 [ -x "$nvim" ] || nvim=nvim
 pins="$HOME/.config/nvim/lua/gab/versions.lua"
 stamp="${XDG_STATE_HOME:-$HOME/.local/state}/nvim/gab-pins.sha256"
+{{ if eq .family "alpine" -}}
+# Mason ships glibc builds only, so most of its packages cannot run on musl.
+echo "✓ Neovim plugins (skipped: Mason does not support musl)"
+{{ else -}}
 if [ ! -f "$pins" ]; then
     echo "✓ Neovim plugins (no gab.lazy config)"
 elif want="$({ "$nvim" --version | head -n 1; cat "$pins"; } | sha256sum)" && [ "$(cat "$stamp" 2>/dev/null)" = "$want" ]; then
     echo "✓ Neovim plugins (up to date)"
-elif "$nvim" --headless "+lua require('gab.pins').sync()" >/dev/null; then
+# Mason needs npm, which is under fnm's default Node and not on PATH in a fresh install.
+elif PATH="$HOME/.local/share/fnm/aliases/default/bin:$PATH" "$nvim" --headless "+lua require('gab.pins').sync()" >/dev/null; then
     mkdir -p "$(dirname "$stamp")"
     echo "$want" >"$stamp"
     echo "✓ Neovim plugins"
 else
     echo "⚠ Neovim plugin sync failed" >&2
 fi
+{{ end -}}
 
 # ── RTK integrations ─────────────────────────────────────────────────────────
 echo "▸ RTK integrations"
