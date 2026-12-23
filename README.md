@@ -78,7 +78,8 @@ the config uses. RHEL has no maintained lazygit package, so it does not get
 lazygit.
 
 Each `chezmoi apply` syncs the plugins, Mason packages and treesitter parsers
-to their pins, when the pins or Neovim changed since the last sync.
+to their pins, when the pins or Neovim changed since the last sync. Alpine skips
+it: Mason ships only glibc builds.
 
 ## Rex
 
