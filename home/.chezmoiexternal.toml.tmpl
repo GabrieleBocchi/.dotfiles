@@ -8,6 +8,18 @@ clone.args = ["--depth", "1"]
 pull.args = ["--rebase", "--autostash"]
 refreshPeriod = "24h"
 
+{{ if ne .family "alpine" -}}
+# ---- Neovim --------------------------------------------------
+# The same pinned release on every distro, and in the CI of gab.lazy. Upstream builds only for glibc,
+# so Alpine uses its package.
+{{ $nvimArch := "x86_64" }}{{ if eq .chezmoi.arch "arm64" }}{{ $nvimArch = "arm64" }}{{ end -}}
+[".local/opt/nvim"]
+type = "archive"
+url = "https://github.com/neovim/neovim/releases/download/v0.13.0/nvim-linux-{{ $nvimArch }}.tar.gz"
+stripComponents = 1
+exact = true
+{{ end -}}
+
 # ---- Tmux base config ----------------------------------------
 [".config/tmux/tmux.conf"]
 type = "file"

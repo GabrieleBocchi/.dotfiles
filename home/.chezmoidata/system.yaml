@@ -6,13 +6,15 @@ common:
       - bat
       - btop
       - curl
+      - fzf
       - gcc
       - git
       - jq
       - keychain
       - make
-      - neovim
       - podman
+      - python3
+      - ripgrep
       - sudo
       - tar
       - tmux
@@ -42,6 +44,7 @@ common:
       - flatpak
       - fontconfig
       - papirus-icon-theme
+      - wl-clipboard
     script: []
 
 # ── apk family ──────────────────────────────────────────────────────────────
@@ -51,15 +54,21 @@ alpine:
     pm:
       - aws-cli
       - fastfetch
+      - fd
       - github-cli
       - gnupg
+      - go
+      - lazygit
       - libgcc
       - libstdc++
       - musl-dev
+      - neovim
       - openssh-client-default
+      - php
+      - php-posix
       - rex
-      - ripgrep
       - shadow
+      - sqlite-libs
       - vimdiff
     script: []
   desktop:
@@ -73,11 +82,18 @@ debian:
   base:
     pm:
       - awscli
+      - fd-find
       - gh
       - gnupg
+      - golang-go
+      - lazygit
       - libatomic1 # needed by node
       - libc6-dev
+      - libsqlite3-0
+      - php-cli
       - procps
+      - python3-rpm # rpmspec LSP
+      - python3-venv
       - rex
       - terraform
       - vim
@@ -93,11 +109,18 @@ ubuntu:
   base:
     pm:
       - awscli
+      - fd-find
       - gh
       - gnupg
+      - golang-go
+      - lazygit
       - libatomic1 # needed by node
       - libc6-dev
+      - libsqlite3-0
+      - php-cli
       - procps
+      - python3-rpm # rpmspec LSP
+      - python3-venv
       - rex
       - terraform
       - vim
@@ -117,11 +140,18 @@ fedora:
     pm:
       - awscli2
       - fastfetch
+      - fd-find
       - gh
       - gnupg2
+      - golang
+      - lazygit
       - libatomic # needed by node
+      - php-cli
+      - php-process # posix extension
       - procps-ng
+      - python3-rpm # rpmspec LSP
       - rex
+      - sqlite-libs
       - terraform
       - util-linux-user
       - vim-enhanced
@@ -138,11 +168,17 @@ rhel:
     pm:
       - awscli2
       - fastfetch
+      - fd-find
       - gh
       - gnupg2
+      - golang
       - libatomic # needed by node
+      - php-cli
+      - php-process # posix extension
       - procps-ng
+      - python3-rpm # rpmspec LSP
       - rex
+      - sqlite-libs
       - terraform
       - util-linux-user
       - vim-enhanced

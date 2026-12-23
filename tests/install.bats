@@ -250,6 +250,13 @@ script_tool_binary() {
     [ "$status" -eq 0 ]
 }
 
+@test "nvim on PATH is at least 0.12" {
+    run env -i HOME="$HOME" PATH=/usr/bin:/bin zsh -c 'nvim --version'
+    [ "$status" -eq 0 ]
+    version="${lines[0]#NVIM v}"
+    [ "$(printf '0.12.0\n%s\n' "$version" | sort -V | head -n 1)" = 0.12.0 ]
+}
+
 @test "secrets from ~/.secrets/.env are not exported" {
     mkdir -p "$HOME/.secrets"
     echo 'export DOTFILES_TEST_SECRET=1' >"$HOME/.secrets/.env"
@@ -270,7 +277,8 @@ script_tool_binary() {
     [ "$CASE_HAS_GUI" = "true" ] && skip "GUI present"
 
     # Whitelist: desktop packages allowed on headless systems (for example transitive dependencies)
-    local -a whitelist=(fontconfig)
+    # pkgconf: golang-go recommends it on Debian and Ubuntu.
+    local -a whitelist=(fontconfig pkgconf)
 
     while IFS= read -r pkg; do
         [ -z "$pkg" ] && continue

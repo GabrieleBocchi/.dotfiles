@@ -22,8 +22,28 @@ echo "▸ Rustup update"
 . "$HOME/.cargo/env"
 
 rustup update
+rustup component add rust-analyzer
 
 echo "✓ Rustup update"
+
+# ── Neovim plugins ──────────────────────────────────────────────────────────
+# gab.lazy pins its plugins, Mason packages and parsers. Sync them when the pins or Neovim change.
+echo "▸ Neovim plugins"
+nvim="$HOME/.local/opt/nvim/bin/nvim"
+[ -x "$nvim" ] || nvim=nvim
+pins="$HOME/.config/nvim/lua/gab/versions.lua"
+stamp="${XDG_STATE_HOME:-$HOME/.local/state}/nvim/gab-pins.sha256"
+if [ ! -f "$pins" ]; then
+    echo "✓ Neovim plugins (no gab.lazy config)"
+elif want="$({ "$nvim" --version | head -n 1; cat "$pins"; } | sha256sum)" && [ "$(cat "$stamp" 2>/dev/null)" = "$want" ]; then
+    echo "✓ Neovim plugins (up to date)"
+elif "$nvim" --headless "+lua require('gab.pins').sync()" >/dev/null; then
+    mkdir -p "$(dirname "$stamp")"
+    echo "$want" >"$stamp"
+    echo "✓ Neovim plugins"
+else
+    echo "⚠ Neovim plugin sync failed" >&2
+fi
 
 # ── RTK integrations ─────────────────────────────────────────────────────────
 echo "▸ RTK integrations"
