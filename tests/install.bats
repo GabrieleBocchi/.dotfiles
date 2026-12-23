@@ -282,7 +282,6 @@ script_tool_binary() {
     [ "$CASE_HAS_GUI" = "true" ] && skip "GUI present"
 
     # Whitelist: desktop packages allowed on headless systems (for example transitive dependencies)
-    # pkgconf: golang-go recommends it on Debian and Ubuntu.
     local -a whitelist=(fontconfig pkgconf)
 
     while IFS= read -r pkg; do

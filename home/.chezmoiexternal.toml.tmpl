@@ -6,13 +6,11 @@ type = "git-repo"
 url = "https://github.com/GabrieleBocchi/gab.lazy.git"
 clone.args = ["--depth", "1"]
 pull.args = ["--rebase", "--autostash"]
-# Pull on every apply, so a merged gab.lazy PR applies at once. A shallow pull is cheap.
 refreshPeriod = "1m"
 
 {{ if ne .family "alpine" -}}
 # ---- Neovim --------------------------------------------------
-# The same pinned release on every distro, and in the CI of gab.lazy. Upstream builds only for glibc,
-# so Alpine uses its package.
+# Upstream builds only for glibc.
 {{ $nvimArch := "x86_64" }}{{ if eq .chezmoi.arch "arm64" }}{{ $nvimArch = "arm64" }}{{ end -}}
 [".local/opt/nvim"]
 type = "archive"
@@ -31,7 +29,6 @@ url = "https://raw.githubusercontent.com/gpakosz/.tmux/58a3dcc0d718ec0fa1c0d5a2f
 type = "archive"
 url = "https://github.com/mattmc3/antidote/archive/refs/tags/v2.4.0.tar.gz"
 stripComponents = 1
-exact = true
 
 {{ if .hasGUI -}}
 # ---- JetBrainsMono Nerd Font ---------------------------------

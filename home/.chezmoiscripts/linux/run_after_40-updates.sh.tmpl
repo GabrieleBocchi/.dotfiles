@@ -27,21 +27,18 @@ rustup component add rust-analyzer
 echo "✓ Rustup update"
 
 # ── Neovim plugins ──────────────────────────────────────────────────────────
-# gab.lazy pins its plugins, Mason packages and parsers. Sync them when the pins or Neovim change.
 echo "▸ Neovim plugins"
 nvim="$HOME/.local/opt/nvim/bin/nvim"
 [ -x "$nvim" ] || nvim=nvim
 pins="$HOME/.config/nvim/lua/gab/versions.lua"
 stamp="${XDG_STATE_HOME:-$HOME/.local/state}/nvim/gab-pins.sha256"
 {{ if eq .family "alpine" -}}
-# Mason ships glibc builds only, so most of its packages cannot run on musl.
 echo "✓ Neovim plugins (skipped: Mason does not support musl)"
 {{ else -}}
 if [ ! -f "$pins" ]; then
     echo "✓ Neovim plugins (no gab.lazy config)"
 elif want="$({ "$nvim" --version | head -n 1; cat "$pins"; } | sha256sum)" && [ "$(cat "$stamp" 2>/dev/null)" = "$want" ]; then
     echo "✓ Neovim plugins (up to date)"
-# Mason needs npm, which is under fnm's default Node and not on PATH in a fresh install.
 elif PATH="$HOME/.local/share/fnm/aliases/default/bin:$PATH" "$nvim" --headless "+lua require('gab.pins').sync()" >/dev/null; then
     mkdir -p "$(dirname "$stamp")"
     echo "$want" >"$stamp"
@@ -66,7 +63,6 @@ echo "▸ OpenCode plugins"
 opencode() { PATH="$HOME/.local/share/fnm/aliases/default/bin:$PATH" command opencode "$@"; }
 if [ ! -d "${XDG_CACHE_HOME:-$HOME/.cache}/opencode/npm" ]; then
     echo "✓ OpenCode plugins (not installed yet, opencode installs them on first run)"
-# plugin update runs in the background server, which keeps the old version after an upgrade
 elif { ! pgrep -f "opencode.* serve --service" >/dev/null || opencode service restart >/dev/null; } &&
     opencode plugin update; then
     echo "✓ OpenCode plugins"
