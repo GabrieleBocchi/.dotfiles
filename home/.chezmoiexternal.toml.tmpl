@@ -29,12 +29,3 @@ url = "https://raw.githubusercontent.com/gpakosz/.tmux/58a3dcc0d718ec0fa1c0d5a2f
 type = "archive"
 url = "https://github.com/mattmc3/antidote/archive/refs/tags/v2.4.0.tar.gz"
 stripComponents = 1
-
-{{ if .hasGUI -}}
-# ---- JetBrainsMono Nerd Font ---------------------------------
-[".local/share/fonts/JetBrainsMono"]
-type = "archive"
-url = "https://github.com/ryanoasis/nerd-fonts/releases/download/v3.5.1/JetBrainsMono.tar.xz"
-exact = true
-include = ["*.ttf"]
-{{ end -}}

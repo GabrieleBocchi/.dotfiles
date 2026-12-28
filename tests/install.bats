@@ -282,7 +282,7 @@ script_tool_binary() {
     [ "$CASE_HAS_GUI" = "true" ] && skip "GUI present"
 
     # Whitelist: desktop packages allowed on headless systems (for example transitive dependencies)
-    local -a whitelist=(fontconfig pkgconf)
+    local -a whitelist=(pkgconf)
 
     while IFS= read -r pkg; do
         [ -z "$pkg" ] && continue

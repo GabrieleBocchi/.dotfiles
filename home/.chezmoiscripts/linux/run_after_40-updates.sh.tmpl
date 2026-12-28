@@ -76,12 +76,3 @@ echo "▸ Flatpak update"
 flatpak update --user -y
 echo "✓ Flatpak update"
 {{ end -}}
-
-# ── Font cache (GUI only) ───────────────────────────────────────────────────
-{{ if .hasGUI -}}
-echo "▸ Rebuilding font cache"
-
-fc-cache
-
-echo "✓ Font cache rebuilt"
-{{ end -}}
