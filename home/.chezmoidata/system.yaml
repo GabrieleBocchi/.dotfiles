@@ -42,7 +42,6 @@ common:
   desktop:
     pm:
       - flatpak
-      - fontconfig
       - papirus-icon-theme
       - wl-clipboard
     script: []
