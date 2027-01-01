@@ -2,10 +2,10 @@
 npm:
   base:
     - name: "@j178/prek@0.6.2"
-    - name: "@opencode/cli@2.6.7"
+    - name: "@opencode/cli@2.7.0"
       args: ["--allow-scripts=@opencode/cli"] # npm blocks its postinstall (binary fetch) otherwise
     - name: "@playwright/mcp@0.0.88"
-    - name: "@upstash/context7-mcp@4.9.20"
+    - name: "@upstash/context7-mcp@4.9.21"
     - name: bun@1.5.0
       args: ["--allow-scripts=bun"] # its postinstall (node install.js) fetches the bun binary
     - name: ccstatusline@2.2.34
